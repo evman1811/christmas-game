@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Christmas puzzle game | Rollcall Research</title>
+<meta name="description" content="A free Christmas puzzle game for your phone. Crack the clues, then grab a free printable puzzle sheet if you like.">
+<style>
+  :root{
+    --bg1:#0b2b1d; --bg2:#12402b; --card:#f7f1e3; --ink:#1d2a22; --gold:#e8b94a; --gold2:#c9971f;
+    --red:#c0392b; --red2:#9e2a1f; --mute:#5b6a60; --ok:#2e7d4f; --bad:#b3402f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh; min-height:100dvh;
+    background:radial-gradient(1200px 700px at 50% -10%, var(--bg2), var(--bg1));
+    color:#fff; font-family:Georgia,"Times New Roman",serif; line-height:1.4;
+    display:flex; justify-content:center; padding:16px 14px 40px; position:relative; overflow-x:hidden;
+  }
+  .snow{position:fixed; inset:0; pointer-events:none; z-index:0}
+  .snow i{position:absolute; top:-10px; width:6px; height:6px; border-radius:50%; background:#fff; opacity:.75;
+    animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+  @media (prefers-reduced-motion:reduce){.snow{display:none} *{animation:none!important;transition:none!important}}
+  main{position:relative; z-index:1; width:100%; max-width:480px}
+  header.brand{text-align:center; margin:4px 0 14px}
+  .kicker{display:inline-block; background:var(--gold); color:#3a2a00; font:700 12px/1 Arial,Helvetica,sans-serif;
+    letter-spacing:.14em; text-transform:uppercase; padding:6px 10px; border-radius:99px}
+  h1{font:900 34px/1.05 Impact,"Arial Black",Arial,sans-serif; letter-spacing:.01em; text-transform:uppercase; margin:12px 0 4px;
+    text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  h1 span{color:var(--gold)}
+  .sub{color:#d6e6dc; font-size:16px; margin:0}
+  .card{background:var(--card); color:var(--ink); border-radius:18px; padding:20px 18px; box-shadow:0 10px 30px rgba(0,0,0,.35);
+    border:3px solid var(--gold)}
+  .card h2{font:800 22px/1.15 Arial,Helvetica,sans-serif; margin:0 0 6px}
+  .card p{margin:0 0 12px}
+  .dots{display:flex; gap:8px; justify-content:center; margin:0 0 14px}
+  .dots b{width:12px; height:12px; border-radius:50%; background:#c9c2ad; display:block}
+  .dots b.now{background:var(--gold2); transform:scale(1.25)}
+  .dots b.right{background:var(--ok)}
+  .prompt{font-size:19px; font-weight:700; margin:0 0 6px}
+  .hint{font-size:14px; color:var(--mute); margin:0 0 12px}
+  button,.btn{
+    font:800 17px/1.2 Arial,Helvetica,sans-serif; border:0; border-radius:12px; padding:14px 16px; cursor:pointer;
+    display:block; width:100%; text-align:center; text-decoration:none; min-height:48px;
+  }
+  .btn-red{background:var(--red); color:#fff; box-shadow:0 4px 0 var(--red2)}
+  .btn-red:active{transform:translateY(2px); box-shadow:0 2px 0 var(--red2)}
+  .btn-gold{background:var(--gold); color:#3a2a00; box-shadow:0 4px 0 var(--gold2)}
+  .btn-ghost{background:transparent; color:var(--ink); border:2px solid #b9b19a; box-shadow:none}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  .opts{display:grid; gap:10px; margin:10px 0}
+  .opt{background:#fff; color:var(--ink); border:2px solid #cfc7b1; text-align:left; font-weight:700}
+  .opt:focus-visible,button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #1b6fd1; outline-offset:2px}
+  .opt.right{border-color:var(--ok); background:#e3f4e9}
+  .opt.wrong{border-color:var(--bad); background:#fbe6e1}
+  input[type=text],input[type=email]{width:100%; font:18px Arial,Helvetica,sans-serif; padding:13px 12px; border:2px solid #b9b19a;
+    border-radius:10px; background:#fff; color:var(--ink); margin:6px 0 10px}
+  .scramble{font:900 34px/1 Impact,"Arial Black",Arial,sans-serif; letter-spacing:.18em; text-align:center; color:var(--red);
+    background:#fff; border:2px dashed #cfc7b1; border-radius:12px; padding:16px 8px; margin:8px 0 12px; word-break:break-all}
+  .scene{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0}
+  .tree{background:#0f3a28; border:2px solid #0b2b1d; border-radius:12px; padding:6px; min-height:104px}
+  .tree svg{width:100%; height:auto; display:block}
+  .tree.right{border-color:var(--ok); box-shadow:0 0 0 3px var(--ok)}
+  .tree.wrong{border-color:var(--bad); box-shadow:0 0 0 3px var(--bad)}
+  .fb{font:700 16px/1.3 Arial,Helvetica,sans-serif; padding:10px 12px; border-radius:10px; margin:10px 0}
+  .fb.good{background:#e3f4e9; color:#1c5a37}
+  .fb.bad{background:#fbe6e1; color:#862c1e}
+  .score{font:900 40px/1.05 Impact,"Arial Black",Arial,sans-serif; text-transform:uppercase; margin:0 0 4px}
+  .score span{color:var(--red)}
+  .rule{border:0; border-top:2px dashed #cfc7b1; margin:18px 0}
+  label.consent{display:flex; gap:10px; align-items:flex-start; font:15px/1.35 Arial,Helvetica,sans-serif; margin:6px 0 12px}
+  label.consent input{width:24px; height:24px; flex:0 0 24px; margin:1px 0 0}
+  .small{font:13px/1.45 Arial,Helvetica,sans-serif; color:var(--mute)}
+  .msg{font:700 15px/1.35 Arial,Helvetica,sans-serif; margin:10px 0 0}
+  .msg.ok{color:#1c5a37} .msg.warn{color:#8a5a00}
+
+  .note{background:#fff8d6; border:2px dashed #c9971f; border-radius:10px; padding:10px 12px 10px 14px; margin:8px 0 10px; font:15px/1.4 Arial,Helvetica,sans-serif}
+  .note b{display:block; font:800 13px/1 Arial,Helvetica,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a4a00; margin-bottom:6px}
+  .note ol{margin:0; padding-left:20px}
+  .note li.glow{background:#ffe27a; border-radius:4px; font-weight:800}
+  .shelf{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0 0; background:#0f3a28; border:2px solid #0b2b1d; border-radius:12px 12px 0 0; padding:8px 4px 0}
+  .shelf button.obj{background:transparent; border:2px solid transparent; border-radius:10px; padding:2px; min-height:92px; box-shadow:none; color:#fff}
+  .shelf button.obj svg{width:100%; height:auto; display:block}
+  .shelf button.obj.right{border-color:var(--ok); box-shadow:0 0 0 3px var(--ok)}
+  .shelf button.obj.wrong{border-color:var(--bad); box-shadow:0 0 0 3px var(--bad)}
+  .plank{height:10px; background:#7a4b22; border-radius:0 0 8px 8px; margin:0 0 8px}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .dots b.miss{background:#d9b86a}
+  .hidden{display:none!important}
+  footer{position:relative; z-index:1; text-align:center; font:12px Arial,Helvetica,sans-serif; color:#a9c3b4; margin-top:16px}
+  footer a{color:#e8d9a3}
+  .sr{position:absolute; left:-9999px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <header class="brand">
+    <span class="kicker">Free Christmas game</span>
+    <h1>Crack the <span>Christmas</span> clues</h1>
+    <p class="sub">A quick festive puzzle game. No sign-up to play.</p>
+  </header>
+
+  <section class="card" id="screen-start" aria-live="polite">
+    <h2>Ready to play?</h2>
+    <p>Help Tinsel the elf out of a muddle: unscramble two carols, find the hidden key and test your festive know-how.</p>
+    <button class="btn-red" id="btn-start" type="button">Start the game</button>
+  </section>
+
+  <section class="card hidden" id="screen-play" aria-live="polite">
+    <div class="dots" id="dots" role="img" aria-label="Your progress through the puzzles"></div>
+    <div id="puzzle"></div>
+  </section>
+
+  <section class="card hidden" id="screen-result">
+    <h2 class="score" id="result-heading" tabindex="-1">You cracked 0 of 5!</h2>
+    <p id="result-line"></p>
+
+    <a class="btn btn-red" id="vault-link" href="#" target="_blank" rel="noopener">See the Christmas Party Vault on Etsy</a>
+    <a class="btn btn-ghost" id="xmas-link" href="#" target="_blank" rel="noopener" style="margin-top:10px">Or browse all our Christmas games</a>
+    <p class="small" style="margin-top:10px;text-align:center">Bought one of our games? <a href="https://www.etsy.com/uk/your/purchases" target="_blank" rel="noopener">Leave a review on Etsy</a>.</p>
+
+    <hr class="rule">
+
+    <form id="email-form" novalidate>
+      <h2 style="font-size:19px">Want a free printable puzzle sheet?</h2>
+      <label for="email" class="small" style="display:block">Enter your email address (optional)</label>
+      <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <label class="consent" for="consent">
+        <input type="checkbox" id="consent" name="consent">
+        <span>Yes, email me new free games and offers from Rollcall Research. My printable sheet appears straight away.</span>
+      </label>
+      <button class="btn-gold" id="email-submit" type="submit" disabled>Get my sheet</button>
+      <p class="msg hidden" id="email-msg" role="status"></p>
+      <p class="small" style="margin-top:12px" id="small-print">
+        <strong>Your email and this game.</strong> Rollcall Research is run by Evan Cole, a sole trader, who is the data controller. If you tick the box and send your email, we'll use it to email you new free games and offers from Rollcall Research, a few times a year. Our lawful basis is your consent. You don't need to give your email to play or to visit our Etsy shop.
+      </p>
+      <p class="small" id="storage-line">
+        <strong>Where it's kept.</strong> Your email is stored in a Google Form (and any linked Google Sheet) on Evan Cole's Google account. Only Evan has access to it. Google provides this storage and may process it on servers outside the UK. We don't share it or sell it, and we don't use it for anything else.
+      </p>
+      <p class="small" id="retention-line">
+        <strong>How long.</strong> Until you unsubscribe or ask us to delete it. If we haven't emailed you for two years, we delete it.</p>
+      <p class="small" id="unsub-line">
+        <strong>Your rights.</strong> You can ask to see your data, correct it or have it deleted, and you can withdraw your consent at any time, as easily as you gave it. To unsubscribe or have your address deleted, reply "unsubscribe" to <a id="contact-address" href="mailto:rolecallresearch@gmail.com?subject=Unsubscribe">rolecallresearch@gmail.com</a> and we'll delete it. You can also complain to the Information Commissioner's Office (ico.org.uk).
+      </p>
+    </form>
+
+    <button class="btn-ghost" id="btn-again" type="button" style="margin-top:14px">Play again</button>
+  </section>
+
+  <footer>Rollcall Research &middot; our own puzzles and artwork &middot; <span id="year-note">no cookies, no tracking in this game</span></footer>
+</main>
+
+<script id="puzzles" type="application/json">
+[
+  {"type":"unscramble","prompt":"Tinsel the elf has shuffled a carol. Put the letters back in order.","letters":"SBELL GLINEJ","answers":["jingle bells","jinglebells"],"hint":"A sleigh ride song, and it's all about the bells.","explain":"JINGLE BELLS."},
+  {"type":"unscramble","prompt":"Another one! Tinsel scrambled this carol too.","letters":"LLAHS KCED EHT","answers":["deck the halls","deckthehalls"],"hint":"You do this to the house: hang up the greenery.","explain":"DECK THE HALLS."},
+  {"type":"spot","prompt":"Tinsel hid the workshop key inside ONE of these. He left three clues. Tap where the key is.",
+   "clues":["It is not wrapped.","It makes no sound.","It hangs rather than sits."],
+   "items":[
+     {"name":"red present","wrapped":true,"sounds":false,"hangs":false},
+     {"name":"green present","wrapped":true,"sounds":false,"hangs":false},
+     {"name":"bell","wrapped":false,"sounds":true,"hangs":false},
+     {"name":"stocking","wrapped":false,"sounds":false,"hangs":true},
+     {"name":"star","wrapped":false,"sounds":false,"hangs":false}],
+   "rules":[["wrapped",false],["sounds",false],["hangs",true]],
+   "answer":"stocking","explain":"The stocking. Not wrapped, silent and it hangs."},
+  {"type":"choice","prompt":"Christmas trees as we know them began in which country?","options":["Japan","Germany","Brazil"],"answer":"Germany","explain":"Germany. The modern Christmas tree grew up in Central Europe."},
+  {"type":"choice","prompt":"One of Santa's reindeer is called Vixen. A vixen is a female what?","options":["Cat","Wolf","Fox"],"answer":"Fox","explain":"A fox. A vixen is a female fox."}
+]
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= CONFIG: the only things to edit ================= */
+  var CONFIG = {
+    /* Result-screen links. Same Etsy tail, different utm_content so Tally can tell game clicks apart from group-post clicks. */
+    VAULT_URL: "https://www.etsy.com/uk/listing/4615613229?utm_source=minigame&utm_medium=web&utm_content=GAME-VAULT",
+    XMAS_URL:  "https://www.etsy.com/uk/shop/rollcallresearch?section_id=60865019&utm_source=minigame&utm_medium=web&utm_content=GAME-XMAS",
+
+    FORM_ACTION: "https://docs.google.com/forms/d/e/1FAIpQLSdMUJE2TMwo5RmTq8naAhioiFd_3KuJ6WH9IovLtz5Ug-SjUg/formResponse",
+    FORM_FIELD_EMAIL: "entry.2052174074",
+    FORM_FIELD_CONSENT: "entry.1599294387",
+
+    /* Evan to confirm the spelling (directive 99 says rolecallresearch). Shown in the small print. */
+    CONTACT_ADDRESS: "rolecallresearch@gmail.com"
+  };
+  var CONSENT_TEXT = "Yes, email me new free games and offers from Rollcall Research. My printable sheet appears straight away.";
+  var MAX_TRIES = 2;   /* unscramble and spot-the-key: two goes, then the answer is shown */
+  /* ==================================================================== */
+
+  var $ = function(id){ return document.getElementById(id); };
+  var puzzles = JSON.parse($("puzzles").textContent);
+  var idx = 0, score = 0, results = [], locked = false;
+
+  /* snow (decorative) */
+  (function(){
+    var s = $("snow"), n = 26, i, d;
+    for(i=0;i<n;i++){
+      d = document.createElement("i");
+      d.style.left = (Math.random()*100)+"%";
+      d.style.width = d.style.height = (3+Math.random()*5)+"px";
+      d.style.animationDuration = (7+Math.random()*9)+"s";
+      d.style.animationDelay = (-Math.random()*12)+"s";
+      s.appendChild(d);
+    }
+  })();
+
+  $("vault-link").href = CONFIG.VAULT_URL;
+  $("xmas-link").href = CONFIG.XMAS_URL;
+  $("contact-address").textContent = CONFIG.CONTACT_ADDRESS;
+
+  function show(id){
+    ["screen-start","screen-play","screen-result"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+    window.scrollTo(0,0);
+  }
+  function norm(s){ return String(s).toLowerCase().replace(/[^a-z]/g,""); }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text!==undefined) e.textContent = text;
+    return e;
+  }
+  function shuffle(a){
+    a = a.slice();
+    for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function renderDots(){
+    var d = $("dots"); d.textContent = "";
+    puzzles.forEach(function(_,i){
+      var b = document.createElement("b");
+      if(i<results.length) b.className = results[i] ? "right" : "miss";
+      else if(i===idx) b.className = "now";
+      d.appendChild(b);
+    });
+  }
+
+  function finish(correct, explain, host){
+    if(locked) return; locked = true;
+    results.push(correct);
+    if(correct) score++;
+    renderDots();
+    var fb = el("div", "fb "+(correct?"good":"bad"), (correct?"Cracked it! ":"Not this time. ")+explain);
+    fb.setAttribute("role","status");
+    host.appendChild(fb);
+    var next = el("button","btn-red", idx===puzzles.length-1 ? "See my score" : "Next puzzle");
+    next.type = "button";
+    next.addEventListener("click", function(){ idx++; if(idx<puzzles.length){ renderPuzzle(); } else { showResult(); } });
+    host.appendChild(next);
+    next.focus();
+  }
+
+  /* tap-to-reveal hint: stays hidden until asked */
+  function addHint(host, text){
+    if(!text) return;
+    var hb = el("button","btn-ghost","Need a hint?"); hb.type="button"; hb.style.marginBottom="10px";
+    hb.addEventListener("click", function(){
+      var h = el("p","hint","Hint: "+text); h.setAttribute("role","status");
+      hb.replaceWith(h);
+    });
+    host.appendChild(hb);
+  }
+
+  function renderPuzzle(){
+    locked = false;
+    renderDots();
+    var p = puzzles[idx], host = $("puzzle");
+    host.textContent = "";
+    host.appendChild(el("p","prompt",p.prompt));
+
+    if(p.type==="choice"){
+      var wrap = el("div","opts"), btns = [];
+      shuffle(p.options).forEach(function(o){
+        var b = el("button","opt",o); b.type="button"; btns.push({b:b,t:o});
+        b.addEventListener("click", function(){
+          if(locked) return;
+          var ok = o===p.answer;
+          b.classList.add(ok?"right":"wrong");
+          btns.forEach(function(x){ if(x.t===p.answer) x.b.classList.add("right"); x.b.disabled = true; });
+          finish(ok, p.explain, host);
+        });
+        wrap.appendChild(b);
+      });
+      host.appendChild(wrap);
+
+    } else if(p.type==="unscramble"){
+      var sc = el("div","scramble",p.letters); sc.setAttribute("aria-label","Scrambled letters: "+p.letters.split("").join(" "));
+      host.appendChild(sc);
+      addHint(host, p.hint);
+      var inp = document.createElement("input");
+      inp.type="text"; inp.autocomplete="off"; inp.autocapitalize="off"; inp.spellcheck=false;
+      inp.setAttribute("aria-label","Your answer"); inp.placeholder="Type your answer";
+      var go = el("button","btn-gold","Check my answer"); go.type="button";
+      var note = el("p","fb bad hidden","Not quite. Have another look at the letters."); note.setAttribute("role","status");
+      var tries = 0;
+      var check = function(){
+        if(locked || !inp.value.trim()) return;
+        var ok = p.answers.map(norm).indexOf(norm(inp.value))>-1;
+        tries++;
+        if(!ok && tries<MAX_TRIES){
+          note.classList.remove("hidden"); inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+          inp.select(); return;
+        }
+        inp.disabled = true; go.disabled = true; note.classList.add("hidden");
+        finish(ok, p.explain, host);
+      };
+      go.addEventListener("click", check);
+      inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); check(); } });
+      host.appendChild(inp); host.appendChild(go); host.appendChild(note);
+      inp.focus();
+
+    } else if(p.type==="spot"){
+      var nt = el("div","note"); nt.appendChild(el("b",null,"Tinsel's note"));
+      var ol = document.createElement("ol"), lis = [];
+      p.clues.forEach(function(c){ var li = el("li",null,c); ol.appendChild(li); lis.push(li); });
+      nt.appendChild(ol); host.appendChild(nt);
+      var shelf = el("div","shelf"), objs = [], wrong = 0;
+      var note2 = el("p","fb bad hidden","Not quite, read the clues again."); note2.setAttribute("role","status");
+      p.items.forEach(function(it){
+        var o = el("button","obj"); o.type="button";
+        o.setAttribute("aria-label", it.name + (it.hangs ? ", hangs from a hook" : ", sits on the shelf") + (it.wrapped ? ", wrapped" : ", not wrapped"));
+        o.innerHTML = itemSVG(it.name);
+        objs.push({o:o,it:it});
+        o.addEventListener("click", function(){
+          if(locked) return;
+          var ok = it.name===p.answer;
+          o.classList.add(ok?"right":"wrong");
+          if(!ok){
+            wrong++;
+            o.disabled = true;
+            if(wrong<MAX_TRIES){
+              shelf.classList.remove("shake"); void shelf.offsetWidth; shelf.classList.add("shake");
+              lis[0].classList.add("glow");
+              note2.classList.remove("hidden");
+              return;
+            }
+          }
+          objs.forEach(function(x){ if(x.it.name===p.answer) x.o.classList.add("right"); x.o.disabled = true; });
+          note2.classList.add("hidden");
+          finish(ok, p.explain, host);
+        });
+        shelf.appendChild(o);
+      });
+      host.appendChild(shelf);
+      host.appendChild(el("div","plank"));
+      host.appendChild(note2);
+    }
+  }
+
+  /* Our own simple art, drawn in SVG (Tinsel's workshop shelf). The stocking hangs from a hook; everything else sits. */
+  function itemSVG(name){
+    var open = '<svg viewBox="0 0 60 80" aria-hidden="true" focusable="false">';
+    var lab = '<text x="30" y="77" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" fill="#e9f2ec">';
+    if(name==="red present") return open
+      + '<rect x="8" y="30" width="44" height="34" rx="3" fill="#c0392b"/><rect x="27" y="30" width="6" height="34" fill="#e8b94a"/><rect x="8" y="43" width="44" height="6" fill="#e8b94a"/>'
+      + '<path d="M30 30 C20 14 8 24 30 30 C52 24 40 14 30 30Z" fill="#e8b94a"/>' + lab + 'red present</text></svg>';
+    if(name==="green present") return open
+      + '<rect x="8" y="30" width="44" height="34" rx="3" fill="#2f9e5a"/><rect x="27" y="30" width="6" height="34" fill="#f7f1e3"/><rect x="8" y="43" width="44" height="6" fill="#f7f1e3"/>'
+      + '<path d="M30 30 C20 14 8 24 30 30 C52 24 40 14 30 30Z" fill="#f7f1e3"/>' + lab + 'green present</text></svg>';
+    if(name==="bell") return open
+      + '<path d="M30 12 C16 12 14 36 12 52 L48 52 C46 36 44 12 30 12Z" fill="#e8b94a" stroke="#c9971f" stroke-width="2"/><rect x="10" y="50" width="40" height="6" rx="3" fill="#c9971f"/><circle cx="30" cy="61" r="4" fill="#c9971f"/>'
+      + lab + 'bell</text></svg>';
+    if(name==="stocking") return open
+      + '<path d="M24 5 Q30 -2 36 5" fill="none" stroke="#e8b94a" stroke-width="2.5"/><path d="M30 4 L30 9" stroke="#e8b94a" stroke-width="2.5"/>'
+      + '<rect x="18" y="9" width="24" height="9" rx="3" fill="#f7f1e3"/><path d="M20 18 L40 18 L40 44 C40 52 46 52 48 58 C50 66 38 68 32 64 C24 60 20 52 20 44Z" fill="#c0392b"/>'
+      + lab + 'stocking</text></svg>';
+    if(name==="star") return open
+      + '<polygon points="30,14 35,29 51,29 38,38 43,54 30,44 17,54 22,38 9,29 25,29" fill="#e8b94a" stroke="#c9971f" stroke-width="2"/><rect x="22" y="56" width="16" height="5" rx="2" fill="#c9971f"/>'
+      + lab + 'star</text></svg>';
+    return open + '</svg>';
+  }
+
+  function showResult(){
+    var total = puzzles.length;
+    $("result-heading").textContent = "You cracked "+score+" of "+total+"!";
+    var line;
+    if(score===total) line = "Tinsel is beaten. Nothing gets past you.";
+    else if(score>=3) line = "Nearly there. The workshop is yours.";
+    else line = "Tinsel wins this round. Have another go.";
+    $("result-line").textContent = line;
+    show("screen-result");
+    $("result-heading").focus();
+  }
+
+  function start(){
+    idx = 0; score = 0; results = [];
+    show("screen-play");
+    renderPuzzle();
+  }
+  $("btn-start").addEventListener("click", start);
+  $("btn-again").addEventListener("click", function(){
+    $("email-msg").classList.add("hidden");
+    start();
+  });
+
+  /* ---------- optional email box ---------- */
+  var consent = $("consent"), submit = $("email-submit"), emailEl = $("email"), msg = $("email-msg");
+  consent.checked = false;                       /* always unticked on load */
+  consent.addEventListener("change", function(){ submit.disabled = !consent.checked; });
+
+  function say(text, cls){
+    msg.textContent = text;
+    msg.className = "msg "+cls;
+  }
+  $("email-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!consent.checked){ return; }              /* box must be ticked */
+    var addr = emailEl.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){
+      say("That email address doesn't look right. Check it and try again, or skip it. The Etsy buttons above work either way.","warn");
+      emailEl.focus(); return;
+    }
+    if(!CONFIG.FORM_ACTION || !CONFIG.FORM_FIELD_EMAIL){
+      say("Email sign-up isn't switched on yet, so nothing has been sent or saved. The Etsy buttons above still work.","warn");
+      return;
+    }
+    submit.disabled = true;
+    var body = new URLSearchParams();
+    body.append(CONFIG.FORM_FIELD_EMAIL, addr);
+    if(CONFIG.FORM_FIELD_CONSENT) body.append(CONFIG.FORM_FIELD_CONSENT, CONSENT_TEXT);
+    /* The only network call in the file: a POST to the free Google Form. */
+    fetch(CONFIG.FORM_ACTION, {method:"POST", mode:"no-cors", body:body})
+      .then(function(){
+        say("Thanks! You're signed up. Here is your sheet:","ok");
+        msg.insertAdjacentHTML("beforeend", ' <a href="free-puzzle-sheet-A4.pdf" download>A4</a> or <a href="free-puzzle-sheet-Letter.pdf" download>US Letter</a>');
+        emailEl.value = ""; consent.checked = false;
+      })
+      .catch(function(){
+        say("Sorry, that didn't send. Please try again in a moment. The Etsy buttons above still work.","warn");
+        submit.disabled = !consent.checked;
+      });
+  });
+})();
+</script>
+
+</body>
+</html>
